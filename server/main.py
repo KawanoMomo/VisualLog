@@ -61,6 +61,17 @@ async def browse_directory(dir: str = Query(default="")):
     }
 
 
+@app.get("/api/serial-ports")
+async def list_serial_ports():
+    """List available serial ports."""
+    try:
+        from serial.tools.list_ports import comports
+        ports = [{"device": p.device, "description": p.description} for p in comports()]
+        return {"ports": ports}
+    except ImportError:
+        return {"ports": [], "error": "pyserial not installed"}
+
+
 @app.websocket("/ws")
 async def websocket_endpoint(
     ws: WebSocket,

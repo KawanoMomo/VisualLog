@@ -110,19 +110,65 @@ async function loadBrowser(dir) {
   }
 }
 
+// Source tab state
+let currentSourceTab = 'file';
+
+async function refreshSerialPorts() {
+  const select = document.getElementById('input-port');
+  select.innerHTML = '<option value="">Loading...</option>';
+  try {
+    const res = await fetch('/api/serial-ports');
+    const data = await res.json();
+    select.innerHTML = '';
+    if (data.ports.length === 0) {
+      select.innerHTML = '<option value="">No ports found</option>';
+    } else {
+      for (const p of data.ports) {
+        const opt = document.createElement('option');
+        opt.value = p.device;
+        opt.textContent = `${p.device} - ${p.description}`;
+        select.appendChild(opt);
+      }
+    }
+  } catch (e) {
+    select.innerHTML = '<option value="">Error loading ports</option>';
+  }
+}
+
 // Expose for other modules
 window.VL = {
   getState,
   connectWS,
   connect() {
-    const file = document.getElementById('input-file').value;
     const mapping = document.getElementById('input-mapping').value;
-    const mode = document.getElementById('input-mode').value;
-    const speed = document.getElementById('input-speed').value;
-    if (!file) { alert('Log fileを選択してください'); return; }
-    connectWS({ file, mapping, mode, speed });
-    document.getElementById('connect-dialog').close();
-    document.getElementById('source-display').textContent = `${file} (${mode})`;
+
+    if (currentSourceTab === 'uart') {
+      const port = document.getElementById('input-port').value;
+      const baudrate = document.getElementById('input-baudrate').value;
+      if (!port) { alert('Serial Portを選択してください'); return; }
+      connectWS({ source: 'uart', port, baudrate, mapping });
+      document.getElementById('connect-dialog').close();
+      document.getElementById('source-display').textContent = `${port} @ ${baudrate}bps (UART)`;
+    } else {
+      const file = document.getElementById('input-file').value;
+      const mode = document.getElementById('input-mode').value;
+      const speed = document.getElementById('input-speed').value;
+      if (!file) { alert('Log fileを選択してください'); return; }
+      connectWS({ file, mapping, mode, speed });
+      document.getElementById('connect-dialog').close();
+      document.getElementById('source-display').textContent = `${file} (${mode})`;
+    }
+  },
+  switchSourceTab(tab) {
+    currentSourceTab = tab;
+    document.getElementById('tab-file').className = 'source-tab' + (tab === 'file' ? ' active' : '');
+    document.getElementById('tab-uart').className = 'source-tab' + (tab === 'uart' ? ' active' : '');
+    document.getElementById('panel-file').style.display = tab === 'file' ? '' : 'none';
+    document.getElementById('panel-uart').style.display = tab === 'uart' ? '' : 'none';
+    if (tab === 'uart') refreshSerialPorts();
+  },
+  refreshPorts() {
+    refreshSerialPorts();
   },
   openBrowser(target) {
     browserTarget = target;
