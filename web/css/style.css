@@ -49,7 +49,10 @@ body { background: #1a1a2e; color: #e0e0e0; font-family: 'Segoe UI', sans-serif;
 .log-line { display: flex; gap: 0; padding: 0 12px; cursor: pointer; border-right: 3px solid transparent; }
 .log-line:hover { background: rgba(255,255,255,0.03); }
 .log-line.linked { border-right-color: #4A90D9; background: rgba(74,144,217,0.05); }
-.log-line.selected { background: rgba(74,144,217,0.15); border-right-color: #E67E22; }
+.log-line.selected { background: rgba(230,126,34,0.2); border-right-color: #E67E22; }
+.log-line.selected .msg { color: #fff; }
+.log-line.selected .ts { color: #E67E22; }
+.log-line.selected .ln { color: #E67E22; }
 .log-line .ln { color: #444; min-width: 32px; text-align: right; padding-right: 8px; user-select: none; }
 .log-line .ts { color: #666; min-width: 82px; }
 .log-line .msg { color: #888; white-space: pre; }

@@ -127,12 +127,18 @@ function drawHeaders() {
   headerSvg.appendChild(bg);
 
   lifelines.forEach(ll => {
+    // Wrap each actor in a group for filter visibility
+    const g = createSVG('g', {
+      class: 'actor-header',
+      'data-swc': ll.name,
+    });
+
     const rect = createSVG('rect', {
       x: ll.x - LIFELINE_WIDTH / 2 + 5, y: 5,
       width: LIFELINE_WIDTH - 10, height: 30, rx: 4,
       fill: ll.color, opacity: 0.9,
     });
-    headerSvg.appendChild(rect);
+    g.appendChild(rect);
 
     const text = createSVG('text', {
       x: ll.x, y: 25,
@@ -141,7 +147,9 @@ function drawHeaders() {
       'font-family': "'Segoe UI', sans-serif",
     });
     text.textContent = ll.name.length > 16 ? ll.name.slice(0, 14) + '\u2026' : ll.name;
-    headerSvg.appendChild(text);
+    g.appendChild(text);
+
+    headerSvg.appendChild(g);
   });
 }
 
@@ -218,9 +226,7 @@ function addMessage(ev) {
   // Click handler
   g.addEventListener('click', () => {
     clearHighlights();
-    g.querySelector('line').setAttribute('stroke-width', '2.5');
-    label.setAttribute('fill', '#fff');
-    label.setAttribute('font-weight', '600');
+    highlightGroup(g);
     document.dispatchEvent(new CustomEvent('vl:select_seq', { detail: { lineNo: ev.log_line } }));
   });
 
@@ -232,6 +238,8 @@ function addMessage(ev) {
 
 export function applyFilter(swcVisible, groupsVisible) {
   if (!bodySvg) return;
+
+  // Show/hide messages
   bodySvg.querySelectorAll('.seq-msg').forEach(g => {
     const from = g.dataset.fromSwc;
     const to = g.dataset.toSwc;
@@ -239,16 +247,27 @@ export function applyFilter(swcVisible, groupsVisible) {
     const visible = swcVisible.has(from) && swcVisible.has(to) && groupsVisible.has(group);
     g.style.display = visible ? '' : 'none';
   });
+
+  // Show/hide actor headers
+  headerSvg.querySelectorAll('.actor-header').forEach(g => {
+    const swc = g.dataset.swc;
+    const visible = swcVisible.has(swc);
+    g.style.opacity = visible ? '1' : '0.15';
+  });
+
+  // Show/hide lifelines
+  bodySvg.querySelectorAll('.lifeline').forEach(line => {
+    const swc = line.dataset.swc;
+    const visible = swcVisible.has(swc);
+    line.style.opacity = visible ? '0.4' : '0.05';
+  });
 }
 
 export function highlightMessage(lineNo) {
   clearHighlights();
   const g = bodySvg.querySelector(`.seq-msg[data-line-no="${lineNo}"]`);
   if (g) {
-    const line = g.querySelector('line');
-    const text = g.querySelectorAll('text')[1];
-    if (line) line.setAttribute('stroke-width', '2.5');
-    if (text) { text.setAttribute('fill', '#fff'); text.setAttribute('font-weight', '600'); }
+    highlightGroup(g);
     // Scroll the message into view within the body container
     const gBox = g.getBoundingClientRect();
     const containerBox = bodyContainer.getBoundingClientRect();
@@ -259,13 +278,55 @@ export function highlightMessage(lineNo) {
   }
 }
 
+function highlightGroup(g) {
+  // Add orange highlight background behind the message
+  const existingBg = bodySvg.querySelector('.seq-highlight-bg');
+  if (existingBg) existingBg.remove();
+
+  const line = g.querySelector('line');
+  const label = g.querySelectorAll('text')[1]; // label, not timestamp
+  if (line) {
+    const y = parseFloat(line.getAttribute('y1'));
+    const bg = createSVG('rect', {
+      x: 0, y: y - 20, width: totalWidth, height: 40,
+      fill: '#E67E22', opacity: 0.12, rx: 2,
+      class: 'seq-highlight-bg',
+    });
+    bodySvg.insertBefore(bg, bodySvg.firstChild.nextSibling); // after lifelines background
+
+    line.setAttribute('stroke', '#E67E22');
+    line.setAttribute('stroke-width', '2.5');
+  }
+  if (label) {
+    label.setAttribute('fill', '#E67E22');
+    label.setAttribute('font-weight', '700');
+  }
+  // Orange dot indicator
+  const ts = g.querySelectorAll('text')[0];
+  if (ts) ts.setAttribute('fill', '#E67E22');
+}
+
 function clearHighlights() {
-  bodySvg.querySelectorAll('.seq-msg line').forEach(l => l.setAttribute('stroke-width', '1.5'));
-  bodySvg.querySelectorAll('.seq-msg text').forEach(t => {
-    if (t.getAttribute('font-size') === '10') {
-      t.setAttribute('fill', '#aaa');
-      t.removeAttribute('font-weight');
+  // Remove highlight background
+  const bg = bodySvg.querySelector('.seq-highlight-bg');
+  if (bg) bg.remove();
+
+  bodySvg.querySelectorAll('.seq-msg').forEach(g => {
+    const line = g.querySelector('line');
+    const label = g.querySelectorAll('text')[1];
+    const ts = g.querySelectorAll('text')[0];
+    if (line) {
+      // Restore original color from parent lifeline
+      const fromSwc = g.dataset.fromSwc;
+      const ll = lifelines.find(l => l.name === fromSwc);
+      if (ll) line.setAttribute('stroke', ll.color);
+      line.setAttribute('stroke-width', '1.5');
     }
+    if (label) {
+      label.setAttribute('fill', '#aaa');
+      label.removeAttribute('font-weight');
+    }
+    if (ts) ts.setAttribute('fill', '#555');
   });
 }
 
