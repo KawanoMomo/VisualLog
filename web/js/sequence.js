@@ -94,6 +94,9 @@ function addMessage(ev) {
   const g = createSVG('g', {
     class: 'seq-msg',
     'data-line-no': ev.log_line,
+    'data-from-swc': ev.from_swc,
+    'data-to-swc': ev.to_swc,
+    'data-group': ev.group || '',
     cursor: 'pointer',
   });
 
