@@ -9,13 +9,59 @@
   <div id="app">
     <header class="header">
       <span class="logo">VisualLog</span>
+      <span class="source-label">Source:</span>
+      <span class="source-value" id="source-display">No file loaded</span>
+      <div class="controls">
+        <div class="toggle-group">
+          <button class="btn active" id="btn-basic">Basic</button>
+          <button class="btn" id="btn-detail">Detail</button>
+        </div>
+        <div class="toggle-group">
+          <button class="btn" id="btn-batch">Batch</button>
+          <button class="btn active" id="btn-stream">Stream</button>
+        </div>
+        <button class="btn" id="conn-status">○ Disconnected</button>
+      </div>
     </header>
     <main class="main">
-      <aside class="sidebar" id="filter-panel">Filter Panel</aside>
-      <section class="log-panel" id="log-panel">Log Panel</section>
-      <section class="sequence-panel" id="sequence-panel">Sequence Diagram</section>
+      <aside class="sidebar" id="filter-panel">
+        <div class="panel-header"><span class="title">Filters</span></div>
+      </aside>
+      <section class="log-panel">
+        <div class="panel-header">
+          <span class="title">Raw Log</span>
+          <span class="log-stats" id="log-stats"></span>
+        </div>
+        <div class="log-content" id="log-content"></div>
+      </section>
+      <section class="sequence-panel">
+        <div class="panel-header">
+          <span class="title">Sequence Diagram</span>
+          <span id="seq-stats"></span>
+          <span class="live-indicator" id="live-indicator">● Live</span>
+        </div>
+        <div class="sequence-content" id="sequence-content"></div>
+      </section>
     </main>
   </div>
-  <script type="module" src="/js/app.js"></script>
+  <script type="module">
+    import { initLogView, highlightLogLine } from '/js/log-view.js';
+    import { initSequence, highlightMessage } from '/js/sequence.js';
+    import { initFilter } from '/js/filter.js';
+
+    initLogView();
+    initSequence();
+    initFilter();
+
+    document.addEventListener('vl:select_seq', (e) => highlightLogLine(e.detail.lineNo));
+
+    document.addEventListener('vl:filter_change', (e) => {
+      const { swcVisible, groupsVisible } = e.detail;
+      document.querySelectorAll('.seq-msg').forEach(g => {
+        // Check visibility based on filter state — read from VL state
+        // This will be enhanced when sequence.js adds filter support
+      });
+    });
+  </script>
 </body>
 </html>
