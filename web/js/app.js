@@ -144,8 +144,12 @@ window.VL = {
 
     if (currentSourceTab === 'uart') {
       const port = document.getElementById('input-port').value;
-      const baudrate = document.getElementById('input-baudrate').value;
+      const sel = document.getElementById('input-baudrate-select');
+      const baudrate = sel.value === 'custom'
+        ? document.getElementById('input-baudrate-custom').value
+        : sel.value;
       if (!port) { alert('Serial Portを選択してください'); return; }
+      if (!baudrate || parseInt(baudrate) <= 0) { alert('Baud Rateを入力してください'); return; }
       connectWS({ source: 'uart', port, baudrate, mapping });
       document.getElementById('connect-dialog').close();
       document.getElementById('source-display').textContent = `${port} @ ${baudrate}bps (UART)`;
@@ -169,6 +173,15 @@ window.VL = {
   },
   refreshPorts() {
     refreshSerialPorts();
+  },
+  onBaudrateSelect(value) {
+    const customInput = document.getElementById('input-baudrate-custom');
+    if (value === 'custom') {
+      customInput.style.display = '';
+      customInput.focus();
+    } else {
+      customInput.style.display = 'none';
+    }
   },
   openBrowser(target) {
     browserTarget = target;
