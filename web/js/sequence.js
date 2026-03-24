@@ -154,6 +154,17 @@ function addMessage(ev) {
   container.scrollTop = container.scrollHeight;
 }
 
+export function applyFilter(swcVisible, groupsVisible) {
+  if (!svgEl) return;
+  svgEl.querySelectorAll('.seq-msg').forEach(g => {
+    const from = g.dataset.fromSwc;
+    const to = g.dataset.toSwc;
+    const group = g.dataset.group;
+    const visible = swcVisible.has(from) && swcVisible.has(to) && groupsVisible.has(group);
+    g.style.display = visible ? '' : 'none';
+  });
+}
+
 export function highlightMessage(lineNo) {
   clearHighlights();
   const g = svgEl.querySelector(`.seq-msg[data-line-no="${lineNo}"]`);

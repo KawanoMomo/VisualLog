@@ -42,6 +42,16 @@ export function highlightLogLine(lineNo) {
   }
 }
 
+export function setMatchedFilter(matchedOnly) {
+  document.querySelectorAll('.log-line').forEach(el => {
+    if (matchedOnly && !el.classList.contains('linked')) {
+      el.style.display = 'none';
+    } else {
+      el.style.display = '';
+    }
+  });
+}
+
 function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;

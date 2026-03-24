@@ -47,7 +47,7 @@
   <script type="module">
     import '/js/app.js';
     import { initLogView, highlightLogLine } from '/js/log-view.js';
-    import { initSequence, highlightMessage } from '/js/sequence.js';
+    import { initSequence, highlightMessage, applyFilter } from '/js/sequence.js';
     import { initFilter } from '/js/filter.js';
 
     initLogView();
@@ -58,10 +58,19 @@
 
     document.addEventListener('vl:filter_change', (e) => {
       const { swcVisible, groupsVisible } = e.detail;
-      document.querySelectorAll('.seq-msg').forEach(g => {
-        // Check visibility based on filter state — read from VL state
-        // This will be enhanced when sequence.js adds filter support
-      });
+      applyFilter(new Set(swcVisible), new Set(groupsVisible));
+    });
+
+    document.getElementById('btn-basic').addEventListener('click', () => {
+      document.getElementById('btn-basic').classList.add('active');
+      document.getElementById('btn-detail').classList.remove('active');
+      document.querySelectorAll('.seq-annotation').forEach(el => el.style.display = 'none');
+    });
+
+    document.getElementById('btn-detail').addEventListener('click', () => {
+      document.getElementById('btn-detail').classList.add('active');
+      document.getElementById('btn-basic').classList.remove('active');
+      document.querySelectorAll('.seq-annotation').forEach(el => el.style.display = '');
     });
   </script>
 </body>
