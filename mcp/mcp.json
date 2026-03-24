@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "visuallog": {
+      "command": "python",
+      "args": ["-m", "mcp.server"],
+      "cwd": ".."
+    }
+  }
+}
