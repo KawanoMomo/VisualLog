@@ -21,8 +21,25 @@
           <button class="btn active" id="btn-stream">Stream</button>
         </div>
         <button class="btn" id="conn-status">○ Disconnected</button>
+        <button class="btn" onclick="document.getElementById('connect-dialog').showModal()">Open</button>
       </div>
     </header>
+    <dialog id="connect-dialog">
+      <h3>Connect to Log Source</h3>
+      <label>Log file: <input type="text" id="input-file" placeholder="path/to/logfile.log" /></label>
+      <label>Mapping: <input type="text" id="input-mapping" value="mapping.yaml" /></label>
+      <label>Mode:
+        <select id="input-mode">
+          <option value="batch">Batch</option>
+          <option value="stream">Stream</option>
+        </select>
+      </label>
+      <label>Speed: <input type="number" id="input-speed" value="1.0" step="0.1" min="0" /></label>
+      <div class="dialog-actions">
+        <button class="btn" onclick="document.getElementById('connect-dialog').close()">Cancel</button>
+        <button class="btn btn-primary" onclick="VL.connect()">Connect</button>
+      </div>
+    </dialog>
     <main class="main">
       <aside class="sidebar" id="filter-panel">
         <div class="panel-header"><span class="title">Filters</span></div>

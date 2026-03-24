@@ -63,4 +63,16 @@ function updateConnectionStatus(connected) {
 }
 
 // Expose for other modules
-window.VL = { getState, connectWS };
+window.VL = {
+  getState,
+  connectWS,
+  connect() {
+    const file = document.getElementById('input-file').value;
+    const mapping = document.getElementById('input-mapping').value;
+    const mode = document.getElementById('input-mode').value;
+    const speed = document.getElementById('input-speed').value;
+    connectWS({ file, mapping, mode, speed });
+    document.getElementById('connect-dialog').close();
+    document.getElementById('source-display').textContent = `${file} (${mode})`;
+  },
+};
