@@ -151,3 +151,56 @@ dialog select:focus {
   background: #357ABD;
   border-color: #357ABD;
 }
+
+/* File input row */
+.file-input-row {
+  display: flex;
+  gap: 6px;
+}
+.file-input-row input {
+  flex: 1;
+  cursor: pointer;
+}
+.file-input-row .btn {
+  white-space: nowrap;
+}
+
+/* File browser dialog */
+#file-browser {
+  min-width: 440px;
+  max-height: 80vh;
+}
+.browser-path {
+  padding: 6px 8px;
+  background: #0d1117;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #4A90D9;
+  margin-bottom: 8px;
+  font-family: 'Consolas', monospace;
+}
+.browser-list {
+  max-height: 400px;
+  overflow-y: auto;
+  border: 1px solid #333;
+  border-radius: 4px;
+  background: #0d1117;
+}
+.browser-item {
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  border-bottom: 1px solid #1a1a2e;
+}
+.browser-item:hover {
+  background: rgba(74,144,217,0.1);
+}
+.browser-item:last-child {
+  border-bottom: none;
+}
+.browser-dir {
+  color: #4A90D9;
+}
+.browser-file {
+  color: #ccc;
+}

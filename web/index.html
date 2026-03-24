@@ -26,8 +26,18 @@
     </header>
     <dialog id="connect-dialog">
       <h3>Connect to Log Source</h3>
-      <label>Log file: <input type="text" id="input-file" placeholder="path/to/logfile.log" /></label>
-      <label>Mapping: <input type="text" id="input-mapping" value="mapping.yaml" /></label>
+      <label>Log file:
+        <div class="file-input-row">
+          <input type="text" id="input-file" placeholder="Select a log file..." readonly />
+          <button class="btn" onclick="VL.openBrowser('file')">Browse</button>
+        </div>
+      </label>
+      <label>Mapping:
+        <div class="file-input-row">
+          <input type="text" id="input-mapping" value="mapping.yaml" readonly />
+          <button class="btn" onclick="VL.openBrowser('mapping')">Browse</button>
+        </div>
+      </label>
       <label>Mode:
         <select id="input-mode">
           <option value="batch">Batch</option>
@@ -38,6 +48,14 @@
       <div class="dialog-actions">
         <button class="btn" onclick="document.getElementById('connect-dialog').close()">Cancel</button>
         <button class="btn btn-primary" onclick="VL.connect()">Connect</button>
+      </div>
+    </dialog>
+    <dialog id="file-browser">
+      <h3 id="browser-title">Select File</h3>
+      <div class="browser-path" id="browser-path"></div>
+      <div class="browser-list" id="browser-list"></div>
+      <div class="dialog-actions">
+        <button class="btn" onclick="document.getElementById('file-browser').close()">Cancel</button>
       </div>
     </dialog>
     <main class="main">

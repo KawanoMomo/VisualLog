@@ -1,0 +1,116 @@
+timestamp_pattern: "\\[(\\d{2}:\\d{2}\\.\\d{3})\\]"
+
+swc_components:
+  - name: SWC_SensorFront
+    color: "#4A90D9"
+    group: Sensor Group
+  - name: SWC_SensorRear
+    color: "#5BA3E6"
+    group: Sensor Group
+  - name: SWC_FusionMain
+    color: "#E67E22"
+    group: Fusion Group
+  - name: SWC_ControlMain
+    color: "#27AE60"
+    group: Control Group
+  - name: SWC_ControlSafety
+    color: "#D4722A"
+    group: Control Group
+  - name: SWC_ActuatorSteering
+    color: "#8E44AD"
+    group: Actuator Group
+  - name: SWC_ActuatorBrake
+    color: "#C0392B"
+    group: Actuator Group
+  - name: SWC_Diag
+    color: "#95A5A6"
+    group: Diagnostic Group
+  - name: SWC_CommCAN
+    color: "#1ABC9C"
+    group: Communication Group
+
+mappings:
+  # Sensor → Fusion
+  - pattern: "front sensor data ready"
+    from_swc: SWC_SensorFront
+    to_swc: SWC_FusionMain
+    event: Rte_Send_FrontSensorData
+    group: sensor
+
+  - pattern: "rear sensor data ready"
+    from_swc: SWC_SensorRear
+    to_swc: SWC_FusionMain
+    event: Rte_Send_RearSensorData
+    group: sensor
+
+  # Fusion → Control
+  - pattern: "fusion result sent to control"
+    from_swc: SWC_FusionMain
+    to_swc: SWC_ControlMain
+    event: Rte_Send_FusionResult
+    group: fusion
+
+  # Control → Safety
+  - pattern: "safety check requested"
+    from_swc: SWC_ControlMain
+    to_swc: SWC_ControlSafety
+    event: Rte_Send_SafetyCheck
+    group: control
+
+  - pattern: "safety ack to control"
+    from_swc: SWC_ControlSafety
+    to_swc: SWC_ControlMain
+    event: Rte_Send_SafetyAck
+    group: control
+
+  # Control → Actuators
+  - pattern: "steering command sent"
+    from_swc: SWC_ControlMain
+    to_swc: SWC_ActuatorSteering
+    event: Rte_Send_SteeringCmd
+    group: actuator
+
+  - pattern: "brake command sent"
+    from_swc: SWC_ControlMain
+    to_swc: SWC_ActuatorBrake
+    event: Rte_Send_BrakeCmd
+    group: actuator
+
+  # Actuator → Control (feedback)
+  - pattern: "steering position feedback"
+    from_swc: SWC_ActuatorSteering
+    to_swc: SWC_ControlMain
+    event: Rte_Send_SteeringFb
+    group: actuator
+
+  - pattern: "brake pressure feedback"
+    from_swc: SWC_ActuatorBrake
+    to_swc: SWC_ControlMain
+    event: Rte_Send_BrakeFb
+    group: actuator
+
+  # Diagnostic
+  - pattern: "diag request received"
+    from_swc: SWC_CommCAN
+    to_swc: SWC_Diag
+    event: Rte_Send_DiagRequest
+    group: diagnostic
+
+  - pattern: "diag response sent"
+    from_swc: SWC_Diag
+    to_swc: SWC_CommCAN
+    event: Rte_Send_DiagResponse
+    group: diagnostic
+
+annotations:
+  - pattern: "ERROR: (.+)"
+    target: auto
+    type: note
+    label: "$1"
+    style: error
+
+  - pattern: "WARNING: (.+)"
+    target: auto
+    type: note
+    label: "$1"
+    style: warning

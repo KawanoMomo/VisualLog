@@ -1,0 +1,110 @@
+[00:00.000] === System Boot ===
+[00:00.010] OS task scheduler started
+[00:00.050] CAN bus initialized: 500kbps
+[00:00.100] SWC_SensorFront: init complete
+[00:00.105] SWC_SensorRear: init complete
+[00:00.110] SWC_FusionMain: init complete
+[00:00.115] SWC_ControlMain: init complete
+[00:00.120] SWC_ControlSafety: init complete
+[00:00.125] SWC_ActuatorSteering: init complete
+[00:00.130] SWC_ActuatorBrake: init complete
+[00:00.135] SWC_Diag: init complete
+[00:00.140] SWC_CommCAN: init complete
+[00:00.200] all SWCs initialized, entering main loop
+[00:01.000] --- cycle 1 ---
+[00:01.010] ADC ch0 read: 2048
+[00:01.012] ADC ch1 read: 1890
+[00:01.015] front sensor data ready
+[00:01.020] ADC ch4 read: 3102
+[00:01.022] ADC ch5 read: 2955
+[00:01.025] rear sensor data ready
+[00:01.050] fusion: combining front + rear data
+[00:01.055] fusion: obstacle detected distance=45.2m
+[00:01.060] fusion result sent to control
+[00:01.080] control: evaluating fusion result
+[00:01.085] safety check requested
+[00:01.090] safety: checking constraints... OK
+[00:01.095] safety ack to control
+[00:01.100] control: computing steering angle=2.5deg
+[00:01.105] steering command sent
+[00:01.110] control: brake not required
+[00:01.150] steering: PWM updated duty=52%
+[00:01.155] steering position feedback
+[00:01.180] watchdog refresh
+[00:02.000] --- cycle 2 ---
+[00:02.010] ADC ch0 read: 2100
+[00:02.012] ADC ch1 read: 1920
+[00:02.015] front sensor data ready
+[00:02.020] ADC ch4 read: 3050
+[00:02.022] ADC ch5 read: 2980
+[00:02.025] rear sensor data ready
+[00:02.050] fusion: combining front + rear data
+[00:02.055] fusion: obstacle detected distance=30.1m
+[00:02.058] WARNING: obstacle approaching rapidly
+[00:02.060] fusion result sent to control
+[00:02.080] control: evaluating fusion result
+[00:02.085] safety check requested
+[00:02.090] safety: checking constraints... OK
+[00:02.095] safety ack to control
+[00:02.100] control: computing steering angle=5.0deg
+[00:02.102] control: emergency brake needed
+[00:02.105] steering command sent
+[00:02.108] brake command sent
+[00:02.150] steering: PWM updated duty=65%
+[00:02.155] steering position feedback
+[00:02.160] brake: hydraulic pressure=3.2MPa
+[00:02.165] brake pressure feedback
+[00:02.180] watchdog refresh
+[00:03.000] --- cycle 3 ---
+[00:03.010] ADC ch0 read: 2200
+[00:03.012] ADC ch1 read: 1950
+[00:03.015] front sensor data ready
+[00:03.018] ERROR: rear sensor timeout ch=4
+[00:03.020] ADC ch5 read: 0
+[00:03.025] rear sensor data ready
+[00:03.050] fusion: combining front + rear data
+[00:03.052] WARNING: rear sensor partial data, using last known
+[00:03.060] fusion result sent to control
+[00:03.080] control: evaluating fusion result
+[00:03.085] safety check requested
+[00:03.090] safety: checking constraints... DEGRADED
+[00:03.092] WARNING: safety degraded mode active
+[00:03.095] safety ack to control
+[00:03.100] control: computing steering angle=3.0deg (limited)
+[00:03.105] steering command sent
+[00:03.108] brake command sent
+[00:03.150] steering: PWM updated duty=58%
+[00:03.155] steering position feedback
+[00:03.160] brake: hydraulic pressure=2.8MPa
+[00:03.165] brake pressure feedback
+[00:03.170] CAN frame 0x7DF received: diag request
+[00:03.175] diag request received
+[00:03.180] diag: reading DTC memory
+[00:03.185] diag: 1 active DTC found
+[00:03.190] diag response sent
+[00:03.200] watchdog refresh
+[00:04.000] --- cycle 4 ---
+[00:04.010] ADC ch0 read: 2150
+[00:04.012] ADC ch1 read: 1930
+[00:04.015] front sensor data ready
+[00:04.020] ADC ch4 read: 3080
+[00:04.022] ADC ch5 read: 2960
+[00:04.025] rear sensor data ready
+[00:04.050] fusion: combining front + rear data
+[00:04.055] fusion: obstacle detected distance=15.5m
+[00:04.060] fusion result sent to control
+[00:04.080] control: evaluating fusion result
+[00:04.085] safety check requested
+[00:04.088] ERROR: safety watchdog expired
+[00:04.090] safety: checking constraints... FAIL
+[00:04.092] ERROR: safety check failed, entering safe state
+[00:04.095] safety ack to control
+[00:04.100] control: safe state activated, all outputs disabled
+[00:04.105] steering command sent
+[00:04.108] brake command sent
+[00:04.150] steering: PWM updated duty=50% (neutral)
+[00:04.155] steering position feedback
+[00:04.160] brake: hydraulic pressure=5.0MPa (max)
+[00:04.165] brake pressure feedback
+[00:04.180] watchdog refresh
+[00:04.200] === Safe State Active - Awaiting Reset ===

@@ -62,6 +62,47 @@ function updateConnectionStatus(connected) {
   }
 }
 
+// File browser state
+let browserTarget = null; // 'file' or 'mapping'
+
+async function loadBrowser(dir) {
+  const url = '/api/browse' + (dir ? '?dir=' + encodeURIComponent(dir) : '');
+  const res = await fetch(url);
+  const data = await res.json();
+  if (data.error) { alert(data.error); return; }
+
+  const pathEl = document.getElementById('browser-path');
+  pathEl.textContent = data.current || '(project root)';
+
+  const listEl = document.getElementById('browser-list');
+  listEl.innerHTML = '';
+
+  // Parent directory link
+  if (data.parent !== null && data.parent !== undefined) {
+    const parentDiv = document.createElement('div');
+    parentDiv.className = 'browser-item browser-dir';
+    parentDiv.textContent = '📁 ..';
+    parentDiv.onclick = () => loadBrowser(data.parent);
+    listEl.appendChild(parentDiv);
+  }
+
+  for (const item of data.items) {
+    const div = document.createElement('div');
+    div.className = 'browser-item' + (item.is_dir ? ' browser-dir' : ' browser-file');
+    div.textContent = (item.is_dir ? '📁 ' : '📄 ') + item.name;
+    if (item.is_dir) {
+      div.onclick = () => loadBrowser(item.path);
+    } else {
+      div.onclick = () => {
+        const targetInput = document.getElementById(browserTarget === 'file' ? 'input-file' : 'input-mapping');
+        targetInput.value = item.path;
+        document.getElementById('file-browser').close();
+      };
+    }
+    listEl.appendChild(div);
+  }
+}
+
 // Expose for other modules
 window.VL = {
   getState,
@@ -71,8 +112,16 @@ window.VL = {
     const mapping = document.getElementById('input-mapping').value;
     const mode = document.getElementById('input-mode').value;
     const speed = document.getElementById('input-speed').value;
+    if (!file) { alert('Log fileを選択してください'); return; }
     connectWS({ file, mapping, mode, speed });
     document.getElementById('connect-dialog').close();
     document.getElementById('source-display').textContent = `${file} (${mode})`;
+  },
+  openBrowser(target) {
+    browserTarget = target;
+    document.getElementById('browser-title').textContent =
+      target === 'file' ? 'Select Log File' : 'Select Mapping File';
+    document.getElementById('file-browser').showModal();
+    loadBrowser('');
   },
 };
