@@ -20,7 +20,7 @@ function appendLogLine(msg) {
     <span class="ln">${msg.line_no}</span>
     <span class="ts">${msg.timestamp ? '[' + msg.timestamp + ']' : ''}</span>
     <span class="msg">${escapeHtml(msg.text)}</span>
-    ${msg.matched ? '<span class="match-tag">●</span>' : ''}
+    ${msg.matched ? '<span class="match-tag">\u25cf</span>' : ''}
   `;
 
   div.addEventListener('click', () => {
@@ -40,6 +40,45 @@ export function highlightLogLine(lineNo) {
     target.classList.add('selected');
     target.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+}
+
+/**
+ * Update log line highlighting based on current filter.
+ * Only log lines whose associated events match the visible SWCs and groups
+ * get the 'linked' highlight. Others lose it.
+ */
+export function applyLogFilter(swcVisible, groupsVisible) {
+  const lineToEvents = window.VL.getState().lineToEvents;
+
+  logContent.querySelectorAll('.log-line').forEach(el => {
+    const lineNo = parseInt(el.dataset.lineNo, 10);
+    const events = lineToEvents[lineNo];
+
+    if (!events || events.length === 0) {
+      // Not a matched line — no change needed
+      return;
+    }
+
+    // Check if any event for this line matches the current filter
+    const hasVisibleEvent = events.some(ev =>
+      swcVisible.has(ev.from_swc) && swcVisible.has(ev.to_swc) && groupsVisible.has(ev.group)
+    );
+
+    if (hasVisibleEvent) {
+      el.classList.add('linked');
+      const tag = el.querySelector('.match-tag');
+      if (!tag) {
+        const span = document.createElement('span');
+        span.className = 'match-tag';
+        span.textContent = '\u25cf';
+        el.appendChild(span);
+      }
+    } else {
+      el.classList.remove('linked');
+      const tag = el.querySelector('.match-tag');
+      if (tag) tag.remove();
+    }
+  });
 }
 
 export function setMatchedFilter(matchedOnly) {

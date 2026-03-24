@@ -10,6 +10,8 @@ const state = {
   selectedLogLine: null,
   selectedSeqEvent: null,
   detailMode: false,
+  // Map log_line number → [{from_swc, to_swc, group}] for filter-aware highlighting
+  lineToEvents: {},
 };
 
 export function getState() { return state; }
@@ -42,6 +44,11 @@ function handleMessage(msg) {
       break;
     case 'seq_event':
       state.seqEvents.push(msg);
+      // Track which events belong to which log line
+      if (!state.lineToEvents[msg.log_line]) state.lineToEvents[msg.log_line] = [];
+      state.lineToEvents[msg.log_line].push({
+        from_swc: msg.from_swc, to_swc: msg.to_swc, group: msg.group,
+      });
       document.dispatchEvent(new CustomEvent('vl:seq_event', { detail: msg }));
       break;
     case 'annotation':

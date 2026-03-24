@@ -81,7 +81,7 @@
   </div>
   <script type="module">
     import '/js/app.js';
-    import { initLogView, highlightLogLine } from '/js/log-view.js';
+    import { initLogView, highlightLogLine, applyLogFilter } from '/js/log-view.js';
     import { initSequence, highlightMessage, applyFilter } from '/js/sequence.js';
     import { initFilter } from '/js/filter.js';
 
@@ -93,7 +93,10 @@
 
     document.addEventListener('vl:filter_change', (e) => {
       const { swcVisible, groupsVisible } = e.detail;
-      applyFilter(new Set(swcVisible), new Set(groupsVisible));
+      const swcSet = new Set(swcVisible);
+      const groupSet = new Set(groupsVisible);
+      applyFilter(swcSet, groupSet);
+      applyLogFilter(swcSet, groupSet);
     });
 
     document.getElementById('btn-basic').addEventListener('click', () => {
