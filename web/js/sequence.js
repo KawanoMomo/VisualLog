@@ -6,17 +6,64 @@ const HEADER_HEIGHT = 40;
 const MSG_HEIGHT = 60;
 const MARGIN_LEFT = 70;  // space for timestamps
 
-let svgEl = null;
-let lifelines = [];  // { name, color, x }
+let headerSvg = null;  // Fixed header SVG (actor names)
+let bodySvg = null;     // Scrollable body SVG (messages)
+let bodyContainer = null;
+let lifelines = [];     // { name, color, x }
 let messageCount = 0;
-let svgHeight = HEADER_HEIGHT + 20;
+let svgHeight = 20;
+let totalWidth = 0;
+let currentZoom = 1.0;
 
 export function initSequence() {
   const container = document.getElementById('sequence-content');
-  svgEl = document.createElementNS(SVG_NS, 'svg');
-  svgEl.setAttribute('width', '100%');
-  svgEl.style.minHeight = '100%';
-  container.appendChild(svgEl);
+  container.innerHTML = '';
+
+  // Fixed header for actor names
+  const headerWrapper = document.createElement('div');
+  headerWrapper.className = 'seq-header-wrapper';
+  headerSvg = document.createElementNS(SVG_NS, 'svg');
+  headerSvg.setAttribute('width', '100%');
+  headerSvg.setAttribute('height', String(HEADER_HEIGHT));
+  headerWrapper.appendChild(headerSvg);
+  container.appendChild(headerWrapper);
+
+  // Scrollable body for messages
+  bodyContainer = document.createElement('div');
+  bodyContainer.className = 'seq-body-wrapper';
+  bodySvg = document.createElementNS(SVG_NS, 'svg');
+  bodySvg.setAttribute('width', '100%');
+  bodyContainer.appendChild(bodySvg);
+  container.appendChild(bodyContainer);
+
+  // Sync horizontal scroll between header and body
+  bodyContainer.addEventListener('scroll', () => {
+    headerWrapper.scrollLeft = bodyContainer.scrollLeft;
+  });
+
+  // Zoom controls
+  const zoomBar = document.createElement('div');
+  zoomBar.className = 'seq-zoom-bar';
+  zoomBar.innerHTML = `
+    <button class="zoom-btn" id="zoom-out">−</button>
+    <span class="zoom-label" id="zoom-label">100%</span>
+    <button class="zoom-btn" id="zoom-in">+</button>
+    <button class="zoom-btn" id="zoom-reset">Reset</button>
+  `;
+  container.appendChild(zoomBar);
+
+  document.getElementById('zoom-in').addEventListener('click', () => setZoom(currentZoom + 0.25));
+  document.getElementById('zoom-out').addEventListener('click', () => setZoom(currentZoom - 0.25));
+  document.getElementById('zoom-reset').addEventListener('click', () => setZoom(1.0));
+
+  // Mouse wheel zoom (Ctrl + scroll)
+  container.addEventListener('wheel', (e) => {
+    if (e.ctrlKey) {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? -0.1 : 0.1;
+      setZoom(currentZoom + delta);
+    }
+  }, { passive: false });
 
   document.addEventListener('vl:init', (e) => {
     resetDiagram(e.detail.swc_components);
@@ -31,30 +78,61 @@ export function initSequence() {
   });
 }
 
+function setZoom(level) {
+  currentZoom = Math.max(0.25, Math.min(3.0, level));
+  document.getElementById('zoom-label').textContent = Math.round(currentZoom * 100) + '%';
+  applyZoom();
+}
+
+function applyZoom() {
+  const scaledWidth = totalWidth * currentZoom;
+  const scaledHeaderHeight = HEADER_HEIGHT * currentZoom;
+  const scaledBodyHeight = svgHeight * currentZoom;
+
+  headerSvg.style.width = scaledWidth + 'px';
+  headerSvg.style.height = scaledHeaderHeight + 'px';
+  headerSvg.setAttribute('viewBox', `0 0 ${totalWidth} ${HEADER_HEIGHT}`);
+
+  bodySvg.style.width = scaledWidth + 'px';
+  bodySvg.style.height = scaledBodyHeight + 'px';
+  bodySvg.setAttribute('viewBox', `0 0 ${totalWidth} ${svgHeight}`);
+}
+
 function resetDiagram(swcComponents) {
-  svgEl.innerHTML = '';
+  headerSvg.innerHTML = '';
+  bodySvg.innerHTML = '';
   lifelines = [];
   messageCount = 0;
-  svgHeight = HEADER_HEIGHT + 20;
+  svgHeight = 20;
+  currentZoom = 1.0;
+  document.getElementById('zoom-label').textContent = '100%';
 
   swcComponents.forEach((swc, i) => {
     const x = MARGIN_LEFT + i * (LIFELINE_WIDTH + LIFELINE_GAP) + LIFELINE_WIDTH / 2;
     lifelines.push({ name: swc.name, color: swc.color, x });
   });
 
-  updateViewBox();
+  totalWidth = MARGIN_LEFT + lifelines.length * (LIFELINE_WIDTH + LIFELINE_GAP);
   drawHeaders();
   drawLifelines();
+  applyZoom();
 }
 
 function drawHeaders() {
+  // Background
+  const bg = createSVG('rect', {
+    x: 0, y: 0, width: totalWidth, height: HEADER_HEIGHT,
+    fill: '#1a1a2e',
+  });
+  headerSvg.appendChild(bg);
+
   lifelines.forEach(ll => {
     const rect = createSVG('rect', {
       x: ll.x - LIFELINE_WIDTH / 2 + 5, y: 5,
       width: LIFELINE_WIDTH - 10, height: 30, rx: 4,
       fill: ll.color, opacity: 0.9,
     });
-    svgEl.appendChild(rect);
+    headerSvg.appendChild(rect);
 
     const text = createSVG('text', {
       x: ll.x, y: 25,
@@ -63,20 +141,20 @@ function drawHeaders() {
       'font-family': "'Segoe UI', sans-serif",
     });
     text.textContent = ll.name.length > 16 ? ll.name.slice(0, 14) + '\u2026' : ll.name;
-    svgEl.appendChild(text);
+    headerSvg.appendChild(text);
   });
 }
 
 function drawLifelines() {
   lifelines.forEach(ll => {
     const line = createSVG('line', {
-      x1: ll.x, y1: HEADER_HEIGHT, x2: ll.x, y2: 99999,
+      x1: ll.x, y1: 0, x2: ll.x, y2: 99999,
       stroke: ll.color, 'stroke-width': 1.5,
       'stroke-dasharray': '6,4', opacity: 0.4,
       class: 'lifeline',
       'data-swc': ll.name,
     });
-    svgEl.appendChild(line);
+    bodySvg.appendChild(line);
   });
 }
 
@@ -86,11 +164,10 @@ function addMessage(ev) {
   if (!fromLL || !toLL) return;
 
   messageCount++;
-  const y = HEADER_HEIGHT + messageCount * MSG_HEIGHT;
+  const y = messageCount * MSG_HEIGHT;
   svgHeight = y + MSG_HEIGHT;
-  updateViewBox();
+  applyZoom();
 
-  // Group for click handling
   const g = createSVG('g', {
     class: 'seq-msg',
     'data-line-no': ev.log_line,
@@ -147,16 +224,15 @@ function addMessage(ev) {
     document.dispatchEvent(new CustomEvent('vl:select_seq', { detail: { lineNo: ev.log_line } }));
   });
 
-  svgEl.appendChild(g);
+  bodySvg.appendChild(g);
 
-  // Auto-scroll
-  const container = document.getElementById('sequence-content');
-  container.scrollTop = container.scrollHeight;
+  // Auto-scroll to bottom
+  bodyContainer.scrollTop = bodyContainer.scrollHeight;
 }
 
 export function applyFilter(swcVisible, groupsVisible) {
-  if (!svgEl) return;
-  svgEl.querySelectorAll('.seq-msg').forEach(g => {
+  if (!bodySvg) return;
+  bodySvg.querySelectorAll('.seq-msg').forEach(g => {
     const from = g.dataset.fromSwc;
     const to = g.dataset.toSwc;
     const group = g.dataset.group;
@@ -167,30 +243,30 @@ export function applyFilter(swcVisible, groupsVisible) {
 
 export function highlightMessage(lineNo) {
   clearHighlights();
-  const g = svgEl.querySelector(`.seq-msg[data-line-no="${lineNo}"]`);
+  const g = bodySvg.querySelector(`.seq-msg[data-line-no="${lineNo}"]`);
   if (g) {
     const line = g.querySelector('line');
-    const text = g.querySelectorAll('text')[1];  // label, not timestamp
+    const text = g.querySelectorAll('text')[1];
     if (line) line.setAttribute('stroke-width', '2.5');
     if (text) { text.setAttribute('fill', '#fff'); text.setAttribute('font-weight', '600'); }
-    g.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Scroll the message into view within the body container
+    const gBox = g.getBoundingClientRect();
+    const containerBox = bodyContainer.getBoundingClientRect();
+    if (gBox.top < containerBox.top || gBox.bottom > containerBox.bottom) {
+      const yOffset = gBox.top - containerBox.top + bodyContainer.scrollTop - containerBox.height / 2;
+      bodyContainer.scrollTo({ top: yOffset, behavior: 'smooth' });
+    }
   }
 }
 
 function clearHighlights() {
-  svgEl.querySelectorAll('.seq-msg line').forEach(l => l.setAttribute('stroke-width', '1.5'));
-  svgEl.querySelectorAll('.seq-msg text').forEach(t => {
+  bodySvg.querySelectorAll('.seq-msg line').forEach(l => l.setAttribute('stroke-width', '1.5'));
+  bodySvg.querySelectorAll('.seq-msg text').forEach(t => {
     if (t.getAttribute('font-size') === '10') {
       t.setAttribute('fill', '#aaa');
       t.removeAttribute('font-weight');
     }
   });
-}
-
-function updateViewBox() {
-  const totalWidth = MARGIN_LEFT + lifelines.length * (LIFELINE_WIDTH + LIFELINE_GAP);
-  svgEl.setAttribute('viewBox', `0 0 ${totalWidth} ${svgHeight}`);
-  svgEl.style.height = svgHeight + 'px';
 }
 
 function createSVG(tag, attrs = {}) {
